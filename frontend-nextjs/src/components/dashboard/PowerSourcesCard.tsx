@@ -42,7 +42,7 @@ export function PowerSourcesCard({ data }: PowerSourcesCardProps) {
           <div className="grid grid-cols-3 gap-2 text-xs">
             {/* Tegangan AC */}
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 flex flex-col justify-between">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase">Tegangan</span>
+              <span className="text-[10px] font-semibold text-slate-400 uppercase">Tegangan L1</span>
               <div className="mt-1">
                 <span className="text-lg font-bold font-mono text-slate-900">{pln.voltage}</span>
                 <span className="text-[10px] text-slate-500 ml-1">V</span>
@@ -51,7 +51,7 @@ export function PowerSourcesCard({ data }: PowerSourcesCardProps) {
 
             {/* Arus AC */}
             <div className="p-3 bg-slate-50 rounded-lg border border-slate-100 flex flex-col justify-between">
-              <span className="text-[10px] font-semibold text-slate-400 uppercase">Arus</span>
+              <span className="text-[10px] font-semibold text-slate-400 uppercase">Arus L1</span>
               <div className="mt-1">
                 <span className="text-lg font-bold font-mono text-slate-900">{pln.current}</span>
                 <span className="text-[10px] text-slate-500 ml-1">A</span>
@@ -65,6 +65,28 @@ export function PowerSourcesCard({ data }: PowerSourcesCardProps) {
                 <span className="text-lg font-bold font-mono text-slate-900">{pln.frequency}</span>
                 <span className="text-[10px] text-slate-500 ml-1">Hz</span>
               </div>
+            </div>
+          </div>
+
+          {/* 3-Phase & Daya PLN */}
+          <div className="grid grid-cols-3 gap-2 text-[11px] mt-2">
+            <div className="p-2 bg-slate-50 rounded-lg border border-slate-100">
+              <span className="text-[10px] text-slate-400 block">V L2 / L3</span>
+              <span className="font-mono font-semibold text-slate-800">
+                {pln.voltageL2 ?? '-'} / {pln.voltageL3 ?? '-'} V
+              </span>
+            </div>
+            <div className="p-2 bg-slate-50 rounded-lg border border-slate-100">
+              <span className="text-[10px] text-slate-400 block">I L2 / L3</span>
+              <span className="font-mono font-semibold text-slate-800">
+                {pln.currentL2 ?? '-'} / {pln.currentL3 ?? '-'} A
+              </span>
+            </div>
+            <div className="p-2 bg-slate-50 rounded-lg border border-slate-100">
+              <span className="text-[10px] text-slate-400 block">Daya PLN</span>
+              <span className="font-mono font-semibold text-slate-800">
+                {pln.kwh ?? '-'} kW
+              </span>
             </div>
           </div>
         </div>
@@ -127,6 +149,28 @@ export function PowerSourcesCard({ data }: PowerSourcesCardProps) {
             </div>
           </div>
 
+          {/* Genset 3-Phase & Running Hour */}
+          <div className="grid grid-cols-3 gap-2 text-[11px] mb-2">
+            <div className="p-2 bg-slate-50 rounded-lg border border-slate-100">
+              <span className="text-[10px] text-slate-400 block">V L2 / L3</span>
+              <span className="font-mono font-semibold text-slate-800">
+                {genset.voltageL2 ?? '-'} / {genset.voltageL3 ?? '-'} V
+              </span>
+            </div>
+            <div className="p-2 bg-slate-50 rounded-lg border border-slate-100">
+              <span className="text-[10px] text-slate-400 block">I L2 / L3</span>
+              <span className="font-mono font-semibold text-slate-800">
+                {genset.currentL2 ?? '-'} / {genset.currentL3 ?? '-'} A
+              </span>
+            </div>
+            <div className="p-2 bg-slate-50 rounded-lg border border-slate-100">
+              <span className="text-[10px] text-slate-400 block">Running Hour</span>
+              <span className="font-mono font-semibold text-slate-800">
+                {genset.runningHour ?? '-'} Hr
+              </span>
+            </div>
+          </div>
+
           {/* Fuel Level Container */}
           <div className="p-3 bg-slate-50 rounded-lg border border-slate-100">
             <div className="flex items-center justify-between text-xs mb-1.5">
@@ -136,8 +180,11 @@ export function PowerSourcesCard({ data }: PowerSourcesCardProps) {
               </div>
               <div className="font-mono font-bold text-slate-900">
                 <span>{genset.fuelLiter}</span>
-                <span className="text-[10px] text-slate-500 font-normal ml-1">/ {genset.fuelCapacity} Liter</span>
+                <span className="text-[10px] text-slate-500 font-normal ml-1">/ {genset.fuelCapacity} L</span>
                 <span className="text-[10px] text-slate-500 font-normal ml-1.5">({genset.fuelPercentage}%)</span>
+                {genset.fuelLevelMm != null && (
+                  <span className="text-[10px] text-slate-500 font-normal ml-1.5">[{genset.fuelLevelMm} mm]</span>
+                )}
               </div>
             </div>
 

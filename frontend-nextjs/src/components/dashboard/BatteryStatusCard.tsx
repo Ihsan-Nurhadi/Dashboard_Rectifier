@@ -53,10 +53,16 @@ export function BatteryStatusCard({ data }: BatteryStatusCardProps) {
                       <td key={bank.id} className="text-right py-3 font-mono font-bold text-emerald-500">{bank.soc}</td>
                     ))}
                   </tr>
-                  <tr>
+                  <tr className="border-b border-gray-50">
                     <td className="py-3 text-gray-500 text-xs">SoH (%)</td>
                     {data.banks.map(bank => (
                       <td key={bank.id} className="text-right py-3 font-mono font-bold text-emerald-500">{bank.soh}</td>
+                    ))}
+                  </tr>
+                  <tr>
+                    <td className="py-3 text-gray-500 text-xs">Temp (°C)</td>
+                    {data.banks.map(bank => (
+                      <td key={bank.id} className="text-right py-3 font-mono font-bold text-amber-600">{bank.temp ?? "-"}</td>
                     ))}
                   </tr>
                 </tbody>

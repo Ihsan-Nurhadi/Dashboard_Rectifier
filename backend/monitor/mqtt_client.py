@@ -5,6 +5,7 @@ from django.conf import settings
 from asgiref.sync import async_to_sync
 from channels.layers import get_channel_layer
 from .models import RectifierData
+from .mqtt_parser import save_mqtt_payload
 
 logger = logging.getLogger(__name__)
 
@@ -39,92 +40,9 @@ class MQTTClient:
             payload = json.loads(msg.payload.decode())
             logger.info(f"Received message from MQTT")
             
-            # Extract data
+            # Extract and save data (supports both flat and IPLH dot-notation payloads)
             ts = payload.get('ts')
-            
-            # Create RectifierData object with all fields
-            rectifier_data = RectifierData.objects.create(
-                timestamp=ts,
-                
-                # Site Info
-                site_name=payload.get('site_name', ''),
-                project_id=payload.get('project_id', ''),
-                ladder=payload.get('ladder', ''),
-                sla=payload.get('sla', ''),
-                status_realtime=payload.get('status_realtime', 'Normal'),
-                status_ladder=payload.get('status_ladder', 'Normal'),
-                latitude=payload.get('latitude'),
-                longitude=payload.get('longitude'),
-                
-                # Environment
-                door_cabinet=payload.get('door_cabinet', 'Close'),
-                battery_stolen=payload.get('battery_stolen', 'Close'),
-                temperature=payload.get('temperature', 0),
-                humidity=payload.get('humidity', 0),
-                
-                # Rectifier Status
-                vac_input_l1=payload.get('vac_input_l1', 0),
-                vac_input_l2=payload.get('vac_input_l2', 0),
-                vac_input_l3=payload.get('vac_input_l3'),
-                vdc_output=payload.get('vdc_output', 0),
-                battery_current=payload.get('battery_current', 0),
-                iac_input_l1=payload.get('iac_input_l1'),
-                iac_input_l2=payload.get('iac_input_l2'),
-                iac_input_l3=payload.get('iac_input_l3'),
-                load_current=payload.get('load_current', 0),
-                load_power=payload.get('load_power', 0),
-                pac_load_l1=payload.get('pac_load_l1', 0),
-                pac_load_l2=payload.get('pac_load_l2', 0),
-                pac_load_l3=payload.get('pac_load_l3', 0),
-                rectifier_current=payload.get('rectifier_current', 0),
-                total_power=payload.get('total_power', 0),
-                
-                # Battery Banks
-                battery_bank_1_voltage=payload.get('battery_bank_1_voltage', 0),
-                battery_bank_1_current=payload.get('battery_bank_1_current', 0),
-                battery_bank_1_soc=payload.get('battery_bank_1_soc', 100),
-                battery_bank_1_soh=payload.get('battery_bank_1_soh', 100),
-                
-                battery_bank_2_voltage=payload.get('battery_bank_2_voltage', 0),
-                battery_bank_2_current=payload.get('battery_bank_2_current', 0),
-                battery_bank_2_soc=payload.get('battery_bank_2_soc', 100),
-                battery_bank_2_soh=payload.get('battery_bank_2_soh', 100),
-                
-                battery_bank_3_voltage=payload.get('battery_bank_3_voltage', 0),
-                battery_bank_3_current=payload.get('battery_bank_3_current', 0),
-                battery_bank_3_soc=payload.get('battery_bank_3_soc', 100),
-                battery_bank_3_soh=payload.get('battery_bank_3_soh', 100),
-                
-                # Battery Status
-                backup_duration=payload.get('backup_duration'),
-                time_remaining=payload.get('time_remaining'),
-                battery_status=payload.get('battery_status', 'Standby'),
-                start_backup=payload.get('start_backup', 'No data'),
-                soc_avg=payload.get('soc_avg', 100),
-                
-                # Modules Status
-                modules_status=payload.get('modules_status', []),
-                
-                # Power Meter PLN (AC)
-                pln_voltage=payload.get('pln_voltage', 220.0),
-                pln_current=payload.get('pln_current', 15.0),
-                pln_frequency=payload.get('pln_frequency', 50.0),
-                pln_status=payload.get('pln_status', 'Normal'),
-                
-                # Genset & Fuel
-                genset_status=payload.get('genset_status', 'Mati'),
-                genset_voltage=payload.get('genset_voltage', 0.0),
-                genset_current=payload.get('genset_current', 0.0),
-                genset_frequency=payload.get('genset_frequency', 0.0),
-                fuel_level_liter=payload.get('fuel_level_liter', 120.0),
-                fuel_capacity_liter=payload.get('fuel_capacity_liter', 200.0),
-                
-                # MPPT Solar Panel (DC)
-                mppt_pv_voltage=payload.get('mppt_pv_voltage', 65.0),
-                mppt_pv_current=payload.get('mppt_pv_current', 12.0),
-                mppt_pv_power=payload.get('mppt_pv_power', 780.0),
-                mppt_daily_energy=payload.get('mppt_daily_energy', 4.8),
-            )
+            rectifier_data = save_mqtt_payload(payload)
             
             logger.info(f"Data saved to database: {rectifier_data.id}")
             

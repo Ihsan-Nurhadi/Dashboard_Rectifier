@@ -37,22 +37,36 @@ class RectifierData(models.Model):
     pac_load_l3 = models.FloatField(default=0)
     rectifier_current = models.FloatField(default=0)
     total_power = models.FloatField(default=0)
+    rectifier_temp = models.FloatField(null=True, blank=True)
+    used_power = models.FloatField(null=True, blank=True)
+    jum_recti = models.IntegerField(null=True, blank=True)
+    jum_fail_recti = models.IntegerField(null=True, blank=True)
+    jum_nocomm_recti = models.IntegerField(null=True, blank=True)
+    critical_alarm = models.IntegerField(null=True, blank=True)
+    major_alarm = models.IntegerField(null=True, blank=True)
+    minor_alarm = models.IntegerField(null=True, blank=True)
     
     # Battery Banks (storing as JSON-like fields)
     battery_bank_1_voltage = models.FloatField(default=0)
     battery_bank_1_current = models.FloatField(default=0)
     battery_bank_1_soc = models.FloatField(default=100)
     battery_bank_1_soh = models.FloatField(default=100)
+    battery_bank_1_temp = models.FloatField(null=True, blank=True)
     
     battery_bank_2_voltage = models.FloatField(default=0)
     battery_bank_2_current = models.FloatField(default=0)
     battery_bank_2_soc = models.FloatField(default=100)
     battery_bank_2_soh = models.FloatField(default=100)
+    battery_bank_2_temp = models.FloatField(null=True, blank=True)
     
     battery_bank_3_voltage = models.FloatField(default=0)
     battery_bank_3_current = models.FloatField(default=0)
     battery_bank_3_soc = models.FloatField(default=100)
     battery_bank_3_soh = models.FloatField(default=100)
+    battery_bank_3_temp = models.FloatField(null=True, blank=True)
+
+    # Extra Battery Banks (Bank 4 - 9)
+    extra_battery_banks = models.JSONField(default=list, blank=True)
     
     # Battery Status
     backup_duration = models.IntegerField(null=True, blank=True)
@@ -66,16 +80,27 @@ class RectifierData(models.Model):
     
     # Power Meter PLN (AC)
     pln_voltage = models.FloatField(default=220.0, null=True, blank=True)
+    pln_voltage_l2 = models.FloatField(null=True, blank=True)
+    pln_voltage_l3 = models.FloatField(null=True, blank=True)
     pln_current = models.FloatField(default=15.0, null=True, blank=True)
+    pln_current_l2 = models.FloatField(null=True, blank=True)
+    pln_current_l3 = models.FloatField(null=True, blank=True)
     pln_frequency = models.FloatField(default=50.0, null=True, blank=True)
+    pln_kwh = models.FloatField(null=True, blank=True)
     pln_status = models.CharField(max_length=20, default='Normal')
 
     # Genset & Fuel
     genset_status = models.CharField(max_length=20, default='Mati')  # Hidup / Mati
     genset_voltage = models.FloatField(default=0.0, null=True, blank=True)
+    genset_voltage_l2 = models.FloatField(null=True, blank=True)
+    genset_voltage_l3 = models.FloatField(null=True, blank=True)
     genset_current = models.FloatField(default=0.0, null=True, blank=True)
+    genset_current_l2 = models.FloatField(null=True, blank=True)
+    genset_current_l3 = models.FloatField(null=True, blank=True)
     genset_frequency = models.FloatField(default=0.0, null=True, blank=True)
+    genset_running_hour = models.FloatField(null=True, blank=True)
     fuel_level_liter = models.FloatField(default=120.0, null=True, blank=True)  # Liter
+    fuel_level_mm = models.FloatField(null=True, blank=True)  # mm
     fuel_capacity_liter = models.FloatField(default=200.0, null=True, blank=True)  # Kapasitas tangki
 
     # MPPT Solar Panel (DC)

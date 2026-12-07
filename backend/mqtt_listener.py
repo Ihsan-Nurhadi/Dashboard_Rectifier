@@ -33,62 +33,13 @@ def on_connect(client, userdata, flags, rc):
 
 def on_message(client, userdata, msg):
     try:
-        from monitor.models import RectifierData
-        
+        from monitor.mqtt_parser import save_mqtt_payload
+
         payload = json.loads(msg.payload.decode())
-        logger.info(f"Received MQTT message")
-        
-        ts = payload.get('ts', 0)
-        
-        RectifierData.objects.create(
-            timestamp=ts,
-            site_name=payload.get('site_name', ''),
-            project_id=payload.get('project_id', ''),
-            ladder=payload.get('ladder', ''),
-            sla=payload.get('sla', ''),
-            status_realtime=payload.get('status_realtime', 'Normal'),
-            status_ladder=payload.get('status_ladder', 'Normal'),
-            latitude=payload.get('latitude'),
-            longitude=payload.get('longitude'),
-            door_cabinet=payload.get('door_cabinet', 'Close'),
-            battery_stolen=payload.get('battery_stolen', 'Close'),
-            temperature=payload.get('temperature', 0),
-            humidity=payload.get('humidity', 0),
-            vac_input_l1=payload.get('vac_input_l1', 0),
-            vac_input_l2=payload.get('vac_input_l2', 0),
-            vac_input_l3=payload.get('vac_input_l3'),
-            vdc_output=payload.get('vdc_output', 0),
-            battery_current=payload.get('battery_current', 0),
-            iac_input_l1=payload.get('iac_input_l1'),
-            iac_input_l2=payload.get('iac_input_l2'),
-            iac_input_l3=payload.get('iac_input_l3'),
-            load_current=payload.get('load_current', 0),
-            load_power=payload.get('load_power', 0),
-            pac_load_l1=payload.get('pac_load_l1', 0),
-            pac_load_l2=payload.get('pac_load_l2', 0),
-            pac_load_l3=payload.get('pac_load_l3', 0),
-            rectifier_current=payload.get('rectifier_current', 0),
-            total_power=payload.get('total_power', 0),
-            battery_bank_1_voltage=payload.get('battery_bank_1_voltage', 0),
-            battery_bank_1_current=payload.get('battery_bank_1_current', 0),
-            battery_bank_1_soc=payload.get('battery_bank_1_soc', 100),
-            battery_bank_1_soh=payload.get('battery_bank_1_soh', 100),
-            battery_bank_2_voltage=payload.get('battery_bank_2_voltage', 0),
-            battery_bank_2_current=payload.get('battery_bank_2_current', 0),
-            battery_bank_2_soc=payload.get('battery_bank_2_soc', 100),
-            battery_bank_2_soh=payload.get('battery_bank_2_soh', 100),
-            battery_bank_3_voltage=payload.get('battery_bank_3_voltage', 0),
-            battery_bank_3_current=payload.get('battery_bank_3_current', 0),
-            battery_bank_3_soc=payload.get('battery_bank_3_soc', 100),
-            battery_bank_3_soh=payload.get('battery_bank_3_soh', 100),
-            backup_duration=payload.get('backup_duration'),
-            time_remaining=payload.get('time_remaining'),
-            battery_status=payload.get('battery_status', 'Standby'),
-            start_backup=payload.get('start_backup', 'No data'),
-            soc_avg=payload.get('soc_avg', 100),
-            modules_status=payload.get('modules_status', []),
-        )
-        logger.info(f"✓ Data saved to database - Site: {payload.get('site_name')} VDC: {payload.get('vdc_output')}V")
+        logger.info("Received MQTT message")
+
+        saved = save_mqtt_payload(payload)
+        logger.info(f"✓ Data saved to database - Site: {saved.site_name} VDC: {saved.vdc_output}V")
         
     except json.JSONDecodeError as e:
         logger.error(f"✗ Failed to decode JSON: {e}")

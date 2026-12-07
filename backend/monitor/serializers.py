@@ -88,6 +88,14 @@ class DashboardDataSerializer(serializers.Serializer):
             'pacLoadL3': safe_jitter(obj.pac_load_l3 or 0.0, 0.0, 1.2, 0.05, 2),
             'rectifierCurrent': load_cur,
             'totalPower': load_pwr,
+            'rectifierTemp': obj.rectifier_temp,
+            'usedPower': obj.used_power,
+            'jumRecti': obj.jum_recti if obj.jum_recti is not None else len(obj.modules_status or []),
+            'jumFailRecti': obj.jum_fail_recti,
+            'jumNocommRecti': obj.jum_nocomm_recti,
+            'criticalAlarm': obj.critical_alarm,
+            'majorAlarm': obj.major_alarm,
+            'minorAlarm': obj.minor_alarm,
         }
     
     def get_battery(self, obj):
@@ -101,25 +109,40 @@ class DashboardDataSerializer(serializers.Serializer):
                 'id': 1,
                 'voltage': b1_v,
                 'current': safe_jitter(obj.battery_bank_1_current or 0.0, 0.0, 0.2, 0.02, 2),
-                'soc': 100,
-                'soh': 100,
+                'soc': obj.battery_bank_1_soc,
+                'soh': obj.battery_bank_1_soh,
+                'temp': obj.battery_bank_1_temp,
             })
         if obj.battery_bank_2_voltage > 0 or b2_v > 0:
             banks.append({
                 'id': 2,
                 'voltage': b2_v,
                 'current': safe_jitter(obj.battery_bank_2_current or 0.0, 0.0, 0.2, 0.02, 2),
-                'soc': 100,
-                'soh': 100,
+                'soc': obj.battery_bank_2_soc,
+                'soh': obj.battery_bank_2_soh,
+                'temp': obj.battery_bank_2_temp,
             })
         if obj.battery_bank_3_voltage > 0 or b3_v > 0:
             banks.append({
                 'id': 3,
                 'voltage': b3_v,
                 'current': safe_jitter(obj.battery_bank_3_current or 0.0, 0.0, 0.2, 0.02, 2),
-                'soc': 100,
-                'soh': 100,
+                'soc': obj.battery_bank_3_soc,
+                'soh': obj.battery_bank_3_soh,
+                'temp': obj.battery_bank_3_temp,
             })
+
+        extra_banks = getattr(obj, 'extra_battery_banks', None) or []
+        for eb in extra_banks:
+            if isinstance(eb, dict) and 'id' in eb:
+                banks.append({
+                    'id': eb['id'],
+                    'voltage': eb.get('voltage', 0),
+                    'current': eb.get('current', 0),
+                    'soc': eb.get('soc', 100),
+                    'soh': eb.get('soh', 100),
+                    'temp': eb.get('temp'),
+                })
         
         return {
             'banks': banks,
@@ -163,16 +186,27 @@ class DashboardDataSerializer(serializers.Serializer):
         return {
             'pln': {
                 'voltage': pln_v,
+                'voltageL2': getattr(obj, 'pln_voltage_l2', None),
+                'voltageL3': getattr(obj, 'pln_voltage_l3', None),
                 'current': pln_i,
+                'currentL2': getattr(obj, 'pln_current_l2', None),
+                'currentL3': getattr(obj, 'pln_current_l3', None),
                 'frequency': pln_f,
+                'kwh': getattr(obj, 'pln_kwh', None),
                 'status': pln_status,
             },
             'genset': {
                 'status': genset_status,
                 'voltage': genset_voltage,
+                'voltageL2': getattr(obj, 'genset_voltage_l2', None),
+                'voltageL3': getattr(obj, 'genset_voltage_l3', None),
                 'current': genset_current,
+                'currentL2': getattr(obj, 'genset_current_l2', None),
+                'currentL3': getattr(obj, 'genset_current_l3', None),
                 'frequency': genset_frequency,
+                'runningHour': getattr(obj, 'genset_running_hour', None),
                 'fuelLiter': fuel_liter,
+                'fuelLevelMm': getattr(obj, 'fuel_level_mm', None),
                 'fuelCapacity': fuel_capacity,
                 'fuelPercentage': fuel_pct,
             },

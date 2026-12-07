@@ -26,6 +26,15 @@ export function RectifierStatusCard({ data }: RectifierStatusCardProps) {
     { label: "PAC Load Phase L3", value: data.pacLoadL3.toFixed(2), unit: "W", variant: "success" },
     { label: "Rectifier Current DC", value: data.rectifierCurrent, unit: "A", variant: "info" },
     { label: "Total Power DC", value: data.totalPower, unit: "kW", variant: "info" },
+    { label: "Rectifier Temp", value: data.rectifierTemp ?? "-", unit: "°C", variant: "info" },
+    { label: "Used Power DC", value: data.usedPower ?? "-", unit: "%", variant: "info" },
+    { label: "Module Qty", value: data.jumRecti ?? "-", unit: "Unit", variant: "success" },
+
+    { label: "Fail Module Qty", value: data.jumFailRecti ?? "-", unit: "Unit", variant: data.jumFailRecti ? "danger" : "success" },
+    { label: "NoComm Module", value: data.jumNocommRecti ?? "-", unit: "Unit", variant: data.jumNocommRecti ? "warning" : "success" },
+    { label: "Critical Alarm", value: data.criticalAlarm ?? "-", unit: "Unit", variant: data.criticalAlarm ? "danger" : "success" },
+    { label: "Major Alarm", value: data.majorAlarm ?? "-", unit: "Unit", variant: data.majorAlarm ? "warning" : "success" },
+    { label: "Minor Alarm", value: data.minorAlarm ?? "-", unit: "Unit", variant: data.minorAlarm ? "warning" : "success" },
   ];
 
   return (

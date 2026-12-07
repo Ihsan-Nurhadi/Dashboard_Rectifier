@@ -65,6 +65,14 @@ export interface RectifierStatus {
   pacLoadL3: number;
   rectifierCurrent: number;
   totalPower: number;
+  rectifierTemp?: number | null;
+  usedPower?: number | null;
+  jumRecti?: number | null;
+  jumFailRecti?: number | null;
+  jumNocommRecti?: number | null;
+  criticalAlarm?: number | null;
+  majorAlarm?: number | null;
+  minorAlarm?: number | null;
 }
 
 export interface BatteryBank {
@@ -73,6 +81,7 @@ export interface BatteryBank {
   current: number;
   soc: number;
   soh: number;
+  temp?: number | null;
 }
 
 export interface BatteryStatus {
@@ -85,18 +94,29 @@ export interface BatteryStatus {
 }
 
 export interface PowerMeterPLN {
-  voltage: number;     // Tegangan (V AC)
-  current: number;     // Arus (A AC)
+  voltage: number;     // Tegangan L1 / R (V AC)
+  voltageL2?: number | null; // Tegangan L2 / S (V AC)
+  voltageL3?: number | null; // Tegangan L3 / T (V AC)
+  current: number;     // Arus L1 / R (A AC)
+  currentL2?: number | null; // Arus L2 / S (A AC)
+  currentL3?: number | null; // Arus L3 / T (A AC)
   frequency: number;   // Frekuensi (Hz)
+  kwh?: number | null; // Daya PLN (kW)
   status: 'Normal' | 'Unstable' | 'Blackout';
 }
 
 export interface GensetStatus {
   status: 'Hidup' | 'Mati' | 'Standby'; // Hidup atau Mati
-  voltage: number;     // Tegangan (V AC)
-  current: number;     // Arus (A AC)
+  voltage: number;     // Tegangan L1 / R (V AC)
+  voltageL2?: number | null;
+  voltageL3?: number | null;
+  current: number;     // Arus L1 / R (A AC)
+  currentL2?: number | null;
+  currentL3?: number | null;
   frequency: number;   // Frekuensi (Hz)
+  runningHour?: number | null; // Running Hour (Hr)
   fuelLiter: number;   // Level fuel dalam liter
+  fuelLevelMm?: number | null; // Level fuel dalam mm
   fuelCapacity: number;// Kapasitas tangki fuel (liter)
   fuelPercentage: number; // Persentase (%)
 }
