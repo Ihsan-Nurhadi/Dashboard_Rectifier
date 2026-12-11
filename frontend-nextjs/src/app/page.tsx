@@ -23,6 +23,7 @@ export default function Dashboard() {
   const [currentView, setCurrentView] = useState<'map' | 'detail'>('map');
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [isNightMode, setIsNightMode] = useState(true);
 
   // Monitor native browser fullscreen change
   useEffect(() => {
@@ -109,9 +110,13 @@ export default function Dashboard() {
     );
   }
 
-  // 2. DEVICE DETAIL PAGE (Opened via "Site Detail" button)
+  // 2. DEVICE DETAIL PAGE (Opened via "Site Detail" button - Neutral Gray Day/Night Liquid Glass)
   return (
-    <div className="min-h-screen bg-[#f3f4f6] flex flex-col">
+    <div
+      className={`min-h-screen flex flex-col transition-colors duration-300 ${
+        isNightMode ? 'bg-[#111113]' : 'bg-[#eceef1]'
+      }`}
+    >
       <Header 
         onRefresh={refetch} 
         isFullscreen={isFullscreen}
@@ -119,17 +124,20 @@ export default function Dashboard() {
         isSidebarOpen={false}
         sitesCount={sites.length}
         isBackendOnline={isBackendOnline}
+        isNight={isNightMode}
+        onToggleTheme={() => setIsNightMode((prev) => !prev)}
       />
 
-      <main className="flex-1 max-w-[1600px] w-full mx-auto p-4 md:p-8 space-y-6">
+      <main className="flex-1 max-w-[1460px] w-full mx-auto px-4 py-4 space-y-4">
         <DeviceDetailSection 
           data={data}
           onBackToMap={handleBackToMap}
           onRefresh={refetch}
+          isNight={isNightMode}
         />
         
-        <footer className="text-center text-xs text-slate-400 mt-8 pb-4 font-mono">
-          IPLH Monitoring System • Waktu data: {data.siteInfo.lastData} • Solid Matte UI
+        <footer className="text-center text-xs text-zinc-500 mt-6 pb-4 font-mono">
+          IPLH SCADA Monitoring System • Waktu data: {data.siteInfo.lastData}
         </footer>
       </main>
     </div>

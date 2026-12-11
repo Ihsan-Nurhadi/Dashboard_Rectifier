@@ -1,0 +1,140 @@
+[
+  {
+    "id": "tab_iplh_injector",
+    "type": "tab",
+    "label": "IPLH MQTT Injector",
+    "disabled": false,
+    "info": "Flow injector data IPLH ke broker MQTT Mitratel (format key-val lengkap dengan BMS 1-10, Rectifier, Genset, PLN, dan SPS)."
+  },
+  {
+    "id": "inject_iplh_tick",
+    "type": "inject",
+    "z": "tab_iplh_injector",
+    "name": "Trigger setiap 20 detik",
+    "props": [
+      {
+        "p": "payload"
+      }
+    ],
+    "repeat": "20",
+    "crontab": "",
+    "once": true,
+    "onceDelay": "1",
+    "topic": "",
+    "payload": "",
+    "payloadType": "date",
+    "x": 160,
+    "y": 140,
+    "wires": [
+      [
+        "func_iplh_payload"
+      ]
+    ]
+  },
+  {
+    "id": "func_iplh_payload",
+    "type": "function",
+    "z": "tab_iplh_injector",
+    "name": "Generate IPLH Payload",
+    "func": "// ==========================================================\n// PENGATURAN HOST & STATE (Ubah '1' = ON, '0' = OFF)\n// ==========================================================\nconst HOST_ID = \"17TL02T0070\";\nconst PLN_STATE = \"0\";    // \"1\" = ON, \"0\" = OFF\nconst GENSET_STATE = \"0\"; // \"1\" = ON, \"0\" = OFF\nconst SPS_STATE = \"1\";    // \"1\" = ON, \"0\" = OFF\n\nconst rand = (min, max, dec = 1) => {\n    const val = Math.random() * (max - min) + min;\n    return val.toFixed(dec);\n};\n\nlet runningHour = flow.get(\"running_hour\") ?? 124.5;\nlet fuelMm = flow.get(\"fuel_mm\") ?? 289.9;\n\n// --- PLN (3-Phase + kWh) ---\nlet pln_vr = \"0.0\", pln_vs = \"0.0\", pln_vt = \"0.0\";\nlet pln_ir = \"0.0\", pln_is = \"0.0\", pln_it = \"0.0\";\nlet pln_freq = \"0.00\", pln_kwh = \"0.00\";\nif (PLN_STATE === \"1\") {\n    const v1 = parseFloat(rand(218.0, 224.0, 1));\n    const v2 = parseFloat(rand(218.0, 224.0, 1));\n    const v3 = parseFloat(rand(218.0, 224.0, 1));\n    const i1 = parseFloat(rand(12.0, 18.0, 1));\n    const i2 = parseFloat(rand(12.0, 18.0, 1));\n    const i3 = parseFloat(rand(12.0, 18.0, 1));\n    pln_vr = v1.toFixed(1);\n    pln_vs = v2.toFixed(1);\n    pln_vt = v3.toFixed(1);\n    pln_ir = i1.toFixed(1);\n    pln_is = i2.toFixed(1);\n    pln_it = i3.toFixed(1);\n    pln_freq = rand(49.9, 50.1, 2);\n    pln_kwh = (((v1 * i1) + (v2 * i2) + (v3 * i3)) / 1000.0).toFixed(2);\n}\n\n// --- Rectifier ---\nconst vbus = parseFloat(rand(50.0, 54.2, 1));\nconst iload = parseFloat(rand(5.0, 45.0, 1));\nconst ibat = parseFloat(rand(0.5, 5.0, 1));\nconst irecti = (iload + ibat).toFixed(1);\nconst loadpower = (vbus * iload).toFixed(1);\nconst hasAlarm = Math.random() < 0.1;\n\n// --- Genset ---\nlet gs_vr = \"0.0\", gs_vs = \"0.0\", gs_vt = \"0.0\";\nlet gs_ir = \"0.0\", gs_is = \"0.0\", gs_it = \"0.0\";\nlet gs_freq = \"0.0\";\nif (GENSET_STATE === \"1\") {\n    runningHour = Number((runningHour + 0.1).toFixed(1));\n    fuelMm = Math.max(50.0, Number((fuelMm - 0.2).toFixed(1)));\n    flow.set(\"running_hour\", runningHour);\n    flow.set(\"fuel_mm\", fuelMm);\n    gs_vr = rand(218.5, 222.5, 1);\n    gs_vs = rand(218.5, 222.5, 1);\n    gs_vt = rand(218.5, 222.5, 1);\n    gs_ir = rand(10.0, 16.0, 1);\n    gs_is = rand(10.0, 16.0, 1);\n    gs_it = rand(10.0, 16.0, 1);\n    gs_freq = rand(49.9, 50.1, 1);\n}\n\nconst bmsEntries = (bank) => [\n    { key: `bms.data.vbus_bms${bank}`, val: rand(53.1, 53.6, 2) },\n    { key: `bms.data.icab_bms${bank}`, val: rand(0.20, 1.50, 2) },\n    { key: `bms.data.soc_bms${bank}`, val: rand(95.0, 100.0, 1) },\n    { key: `bms.data.soh_bms${bank}`, val: rand(98.0, 100.0, 1) },\n    { key: `bms.data.temp_bms${bank}`, val: rand(28.5, 31.5, 1) }\n];\n\nconst data = [];\n\n// BMS Bank 5..1\nfor (let b = 5; b >= 1; b--) {\n    data.push(...bmsEntries(b));\n}\n\n// Rectifier\ndata.push(\n    { key: \"rectifier.data.vbus\", val: vbus.toFixed(1) },\n    { key: \"rectifier.data.irecti\", val: irecti },\n    { key: \"rectifier.data.ibat\", val: ibat.toFixed(1) },\n    { key: \"rectifier.data.iload\", val: iload.toFixed(1) },\n    { key: \"rectifier.data.temp\", val: rand(31.0, 38.0, 1) },\n    { key: \"rectifier.data.usedpower\", val: rand(20.0, 65.0, 1) },\n    { key: \"rectifier.data.loadpower\", val: loadpower },\n    { key: \"rectifier.data.jumrecti\", val: \"6\" },\n    { key: \"rectifier.data.jumfailrecti\", val: hasAlarm ? \"1\" : \"0\" },\n    { key: \"rectifier.data.jumnocommrecti\", val: \"0\" },\n    { key: \"rectifier.data.criticalalarm\", val: \"0\" },\n    { key: \"rectifier.data.majoralarm\", val: hasAlarm ? \"1\" : \"0\" },\n    { key: \"rectifier.data.minoralarm\", val: \"0\" },\n    { key: \"rectifier.data.tempsensor\", val: rand(28.0, 33.5, 1) }\n);\n\n// BMS Bank 10..6\nfor (let b = 10; b >= 6; b--) {\n    data.push(...bmsEntries(b));\n}\n\n// Genset\ndata.push(\n    { key: \"genset.data.state\", val: GENSET_STATE },\n    { key: \"genset.data.vr\", val: gs_vr },\n    { key: \"genset.data.vs\", val: gs_vs },\n    { key: \"genset.data.vt\", val: gs_vt },\n    { key: \"genset.data.ir\", val: gs_ir },\n    { key: \"genset.data.is\", val: gs_is },\n    { key: \"genset.data.it\", val: gs_it },\n    { key: \"genset.data.freq\", val: gs_freq },\n    { key: \"genset.data.vbat\", val: rand(12.4, 13.8, 1) },\n    { key: \"genset.level\", val: fuelMm.toFixed(1) },\n    { key: \"genset.data.rh\", val: runningHour.toFixed(1) }\n);\n\n// PLN\ndata.push(\n    { key: \"pln.data.state\", val: PLN_STATE },\n    { key: \"pln.data.vr\", val: pln_vr },\n    { key: \"pln.data.vs\", val: pln_vs },\n    { key: \"pln.data.vt\", val: pln_vt },\n    { key: \"pln.data.ir\", val: pln_ir },\n    { key: \"pln.data.is\", val: pln_is },\n    { key: \"pln.data.it\", val: pln_it },\n    { key: \"pln.data.freq\", val: pln_freq },\n    { key: \"pln.data.kwh\", val: pln_kwh }\n);\n\n// SPS / MPPT Solar\nif (SPS_STATE === \"1\") {\n    data.push({ key: \"sps.data.voutscc1\", val: rand(53.5, 54.5, 1) });\n    data.push({ key: \"sps.data.voutscc2\", val: rand(53.5, 54.5, 1) });\n    for (let i = 1; i <= 10; i++) {\n        data.push({ key: `sps.data.vinscc${i}`, val: rand(64.0, 75.0, 1) });\n    }\n    for (let i = 1; i <= 10; i++) {\n        data.push({ key: `sps.data.ioutscc${i}`, val: rand(5.0, 15.0, 1) });\n    }\n} else {\n    data.push({ key: \"sps.data.voutscc1\", val: \"0.0\" });\n    data.push({ key: \"sps.data.voutscc2\", val: \"0.0\" });\n    for (let i = 1; i <= 10; i++) {\n        data.push({ key: `sps.data.vinscc${i}`, val: \"0.0\" });\n    }\n    for (let i = 1; i <= 10; i++) {\n        data.push({ key: `sps.data.ioutscc${i}`, val: \"0.0\" });\n    }\n}\ndata.push({ key: \"sps.data.state\", val: SPS_STATE });\n\nmsg.topic = \"zabbix/pst_iplh\";\nmsg.payload = {\n    ts: Date.now() * 1000000,\n    host: HOST_ID,\n    data: data\n};\n\nreturn msg;",
+    "outputs": 1,
+    "timeout": 0,
+    "noerr": 0,
+    "initialize": "",
+    "finalize": "",
+    "libs": [],
+    "x": 410,
+    "y": 140,
+    "wires": [
+      [
+        "mqtt_out_iplh",
+        "debug_iplh_payload"
+      ]
+    ]
+  },
+  {
+    "id": "mqtt_out_iplh",
+    "type": "mqtt out",
+    "z": "tab_iplh_injector",
+    "name": "Publish zabbix/pst_iplh",
+    "topic": "zabbix/pst_iplh",
+    "qos": "1",
+    "retain": "false",
+    "respTopic": "",
+    "contentType": "",
+    "userProps": "",
+    "correl": "",
+    "expiry": "",
+    "broker": "broker_mitratel_iplh",
+    "x": 690,
+    "y": 140,
+    "wires": []
+  },
+  {
+    "id": "debug_iplh_payload",
+    "type": "debug",
+    "z": "tab_iplh_injector",
+    "name": "Debug Payload",
+    "active": true,
+    "tosidebar": true,
+    "console": false,
+    "tostatus": false,
+    "complete": "payload",
+    "targetType": "msg",
+    "statusVal": "",
+    "statusType": "auto",
+    "x": 660,
+    "y": 220,
+    "wires": []
+  },
+  {
+    "id": "broker_mitratel_iplh",
+    "type": "mqtt-broker",
+    "name": "Mitratel IPLH Broker",
+    "broker": "mqtt-nms.mitratel.co.id",
+    "port": "8883",
+    "tls": "tls_mitratel_iplh",
+    "clientid": "",
+    "autoConnect": true,
+    "usetls": true,
+    "protocolVersion": "4",
+    "keepalive": "60",
+    "cleansession": true,
+    "autoUnsubscribe": true,
+    "birthTopic": "",
+    "birthQos": "0",
+    "birthRetain": "false",
+    "birthPayload": "",
+    "birthMsg": {},
+    "closeTopic": "",
+    "closeQos": "0",
+    "closeRetain": "false",
+    "closePayload": "",
+    "closeMsg": {},
+    "willTopic": "",
+    "willQos": "0",
+    "willRetain": "false",
+    "willPayload": "",
+    "willMsg": {},
+    "userProps": "",
+    "sessionExpiry": "",
+    "credentials": {
+      "user": "pst_iplh",
+      "password": "too6Aepoh5aithae"
+    }
+  },
+  {
+    "id": "tls_mitratel_iplh",
+    "type": "tls-config",
+    "name": "TLS Mitratel",
+    "cert": "",
+    "key": "",
+    "ca": "",
+    "certname": "",
+    "keyname": "",
+    "caname": "",
+    "servername": "",
+    "verifyservercert": true,
+    "alpnprotocol": ""
+  }
+]

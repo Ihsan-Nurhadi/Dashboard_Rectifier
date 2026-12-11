@@ -10,6 +10,8 @@ interface HeaderProps {
   onToggleSidebar?: () => void;
   sitesCount?: number;
   isBackendOnline?: boolean;
+  isNight?: boolean;
+  onToggleTheme?: () => void;
 }
 
 export function Header({ 
@@ -19,10 +21,18 @@ export function Header({
   isSidebarOpen = true,
   onToggleSidebar,
   sitesCount = 0,
-  isBackendOnline = true
+  isBackendOnline = true,
+  isNight = false,
+  onToggleTheme,
 }: HeaderProps) {
   return (
-    <header className="flex items-center justify-between px-4 py-2.5 bg-white border-b border-slate-200 z-[600] shrink-0">
+    <header
+      className={`flex items-center justify-between px-4 py-2.5 border-b z-[600] shrink-0 transition-colors ${
+        isNight
+          ? 'bg-[#18181b] border-zinc-800 text-zinc-100'
+          : 'bg-white border-slate-200 text-slate-900'
+      }`}
+    >
       {/* Left: Sidebar Toggle + Brand & Logo */}
       <div className="flex items-center gap-3">
         {onToggleSidebar && (
@@ -45,10 +55,12 @@ export function Header({
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-sm sm:text-base font-bold text-slate-900 tracking-tight leading-none">
+              <h1 className={`text-sm sm:text-base font-bold tracking-tight leading-none ${isNight ? 'text-zinc-100' : 'text-slate-900'}`}>
                 IPLH Monitoring System
               </h1>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 bg-slate-100 text-slate-700 rounded border border-slate-200 font-semibold leading-none">
+              <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded border font-semibold leading-none ${
+                isNight ? 'bg-zinc-800 text-zinc-300 border-zinc-700' : 'bg-slate-100 text-slate-700 border-slate-200'
+              }`}>
                 v2.0
               </span>
             </div>
@@ -62,7 +74,7 @@ export function Header({
       {/* Right: Actions */}
       <div className="flex items-center gap-2">
         {/* Solid Live Badge - NO animate-ping or glowing effect */}
-        {isBackendOnline ? (
+        {isBackendOnline && (
           <div 
             title="Terhubung ke Backend Django"
             className="flex items-center gap-1.5 bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-200"
@@ -70,14 +82,19 @@ export function Header({
             <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
             <span className="text-[11px] font-bold text-emerald-800 tracking-wide uppercase">Live Django</span>
           </div>
-        ) : (
-          <div 
-            title="Backend Django belum berjalan. Menggunakan data simulasi lokal otomatis."
-            className="flex items-center gap-1.5 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200"
+        )}
+
+        {onToggleTheme && (
+          <button
+            onClick={onToggleTheme}
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition-colors ${
+              isNight
+                ? 'bg-zinc-800 text-zinc-200 border-zinc-700 hover:bg-zinc-700'
+                : 'bg-zinc-100 text-zinc-800 border-zinc-300 hover:bg-zinc-200'
+            }`}
           >
-            <span className="w-2 h-2 rounded-full bg-amber-500"></span>
-            <span className="text-[11px] font-bold text-amber-800 tracking-wide uppercase">Mode Simulasi</span>
-          </div>
+            {isNight ? 'Day Mode' : 'Dark Mode'}
+          </button>
         )}
 
         {onToggleFullscreen && (

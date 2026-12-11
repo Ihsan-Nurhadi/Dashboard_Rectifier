@@ -58,13 +58,13 @@ def _map_genset_status(payload):
 
 
 def _extract_extra_battery_banks(payload):
-    """Extract BMS battery banks 4..9 if present in flat or IPLH payload."""
+    """Extract BMS battery banks 4..11 if present in flat or IPLH payload."""
     pre_list = payload.get('extra_battery_banks')
     if isinstance(pre_list, list) and pre_list:
         return pre_list
 
     banks = []
-    for idx in range(4, 10):
+    for idx in range(4, 12):
         v = _to_float(_get_val(payload, f'battery_bank_{idx}_voltage', f'bms.data.vbus_bms{idx}'))
         i = _to_float(_get_val(payload, f'battery_bank_{idx}_current', f'bms.data.icab_bms{idx}'))
         soc = _to_float(_get_val(payload, f'battery_bank_{idx}_soc', f'bms.data.soc_bms{idx}'))

@@ -83,12 +83,14 @@ services:
     restart: unless-stopped
     env_file:
       - ./backend/.env
+    environment:
+      - MQTT_PUBLISH_INTERVAL=${MQTT_PUBLISH_INTERVAL:-10}
     depends_on:
       db:
         condition: service_healthy
     networks:
       - rectifier_network
-    command: python mqtt_complete_publisher.py
+    command: python mqtt_iplh_injector.py
 
   frontend:
     build:

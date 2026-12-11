@@ -372,9 +372,17 @@ export function getMockDashboardData(siteName?: string): DashboardData {
     },
     battery: {
       banks: [
-        { id: 1, voltage: jitter(s.b1, 0.05, 52.0, 54.5, 2), current: 0.0, soc: 98, soh: 100, temp: jitter(28.5, 0.2, 24.0, 35.0) },
-        { id: 2, voltage: jitter(s.b2, 0.05, 52.0, 54.5, 2), current: 0.0, soc: 97, soh: 100, temp: jitter(28.8, 0.2, 24.0, 35.0) },
-        { id: 3, voltage: jitter(s.b3, 0.05, 52.0, 54.5, 2), current: 0.0, soc: 98, soh: 100, temp: jitter(28.4, 0.2, 24.0, 35.0) },
+        { id: 1, voltage: jitter(s.b1, 0.05, 52.0, 54.5, 2), current: 0.4, soc: 98, soh: 100, temp: jitter(28.5, 0.2, 24.0, 35.0) },
+        { id: 2, voltage: jitter(s.b2, 0.05, 52.0, 54.5, 2), current: 0.3, soc: 97, soh: 100, temp: jitter(28.8, 0.2, 24.0, 35.0) },
+        { id: 3, voltage: jitter(s.b3, 0.05, 52.0, 54.5, 2), current: 0.4, soc: 98, soh: 100, temp: jitter(28.4, 0.2, 24.0, 35.0) },
+        ...Array.from({ length: 8 }, (_, idx) => ({
+          id: idx + 4,
+          voltage: jitter(s.b1, 0.06, 52.0, 54.5, 2),
+          current: jitter(0.35, 0.1, 0.1, 1.2, 2),
+          soc: Math.round(jitter(98, 1, 90, 100, 0)),
+          soh: Math.round(jitter(99, 0.5, 95, 100, 0)),
+          temp: jitter(28.6, 0.4, 24.0, 35.0),
+        })),
       ],
       backupDuration: null,
       timeRemaining: null,
