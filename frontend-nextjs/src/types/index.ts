@@ -146,6 +146,7 @@ export interface DashboardData {
 
 export interface SiteLogPoint {
   time: string;
+  dateLabel?: string;
   timestamp: number;
   plnVr: number;
   plnVs: number;

@@ -1,8 +1,10 @@
 'use client';
 
-import { ArrowLeft, Cpu, RefreshCw } from 'lucide-react';
+import { useState } from 'react';
+import { ArrowLeft, Cpu, RefreshCw, Workflow, Table2 } from 'lucide-react';
 import { ScadaSiteDiagram } from './ScadaSiteDiagram';
 import { ComponentLogsSection } from './ComponentLogsSection';
+import { ComponentLogTablePage } from './ComponentLogTablePage';
 import { DashboardData } from '@/types';
 
 interface DeviceDetailSectionProps {
@@ -18,6 +20,8 @@ export function DeviceDetailSection({
   onRefresh,
   isNight = true,
 }: DeviceDetailSectionProps) {
+  const [activePage, setActivePage] = useState<'scada' | 'log_table'>('scada');
+
   return (
     <div className="space-y-5 animate-in fade-in duration-200">
       {/* Detail Header & Navigation (Liquid Glass, Neutral Gray) */}
@@ -57,6 +61,44 @@ export function DeviceDetailSection({
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          {/* Page Switch: SCADA & Grafik | Log Tabel */}
+          <div
+            className={`inline-flex rounded-xl p-0.5 text-xs font-semibold ${
+              isNight ? 'liquid-glass-night-inset' : 'liquid-glass-day-inset'
+            }`}
+          >
+            <button
+              onClick={() => setActivePage('scada')}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-colors ${
+                activePage === 'scada'
+                  ? isNight
+                    ? 'bg-zinc-200 text-zinc-900'
+                    : 'bg-zinc-900 text-white'
+                  : isNight
+                  ? 'text-zinc-400 hover:text-zinc-200'
+                  : 'text-zinc-600 hover:text-zinc-900'
+              }`}
+            >
+              <Workflow className="w-3.5 h-3.5" />
+              <span>SCADA &amp; Grafik</span>
+            </button>
+            <button
+              onClick={() => setActivePage('log_table')}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg transition-colors ${
+                activePage === 'log_table'
+                  ? isNight
+                    ? 'bg-zinc-200 text-zinc-900'
+                    : 'bg-zinc-900 text-white'
+                  : isNight
+                  ? 'text-zinc-400 hover:text-zinc-200'
+                  : 'text-zinc-600 hover:text-zinc-900'
+              }`}
+            >
+              <Table2 className="w-3.5 h-3.5" />
+              <span>Log Tabel</span>
+            </button>
+          </div>
+
           <span
             className={`text-xs font-bold px-2.5 py-1 rounded-xl uppercase border ${
               data.siteInfo.statusRealtime === 'Normal'
@@ -87,9 +129,15 @@ export function DeviceDetailSection({
         </div>
       </div>
 
-      {/* Main Content: SCADA Diagram + Component Logs Charts */}
-      <ScadaSiteDiagram data={data} isNight={isNight} />
-      <ComponentLogsSection data={data} isNight={isNight} />
+      {/* Main Content */}
+      {activePage === 'scada' ? (
+        <>
+          <ScadaSiteDiagram data={data} isNight={isNight} />
+          <ComponentLogsSection data={data} isNight={isNight} />
+        </>
+      ) : (
+        <ComponentLogTablePage data={data} isNight={isNight} />
+      )}
     </div>
   );
 }

@@ -128,6 +128,7 @@ class RectifierDataViewSet(viewsets.ReadOnlyModelViewSet):
             avg_bms_v = round((d.battery_bank_1_voltage + d.battery_bank_2_voltage + d.battery_bank_3_voltage) / 3.0, 2)
             points.append({
                 'time': d.created_at.strftime('%H:%M:%S'),
+                'dateLabel': d.created_at.strftime('%d %b, %H.%M'),
                 'timestamp': d.timestamp,
                 # PLN
                 'plnVr': d.pln_voltage or 0,

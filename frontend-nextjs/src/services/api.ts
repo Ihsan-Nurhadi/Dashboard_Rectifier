@@ -146,6 +146,7 @@ export class RectifierAPI {
     }
 
     // Generate deterministic 20-point time-series based on current site snapshot
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
     const now = Date.now();
     const { pln, genset } = fallback.powerSources;
     const { rectifier, battery } = fallback;
@@ -156,16 +157,18 @@ export class RectifierAPI {
     const baseBatV = battery.banks[0]?.voltage ?? 53.35;
     const baseBatT = battery.banks[0]?.temp ?? 28.5;
 
-    return Array.from({ length: 20 }, (_, i) => {
-      const t = new Date(now - (19 - i) * 60_000);
+    return Array.from({ length: limit }, (_, i) => {
+      const t = new Date(now - (limit - 1 - i) * 60_000);
       const wave = Math.sin(i * 0.6);
       const wave2 = Math.cos(i * 0.5);
       const hh = String(t.getHours()).padStart(2, '0');
       const mm = String(t.getMinutes()).padStart(2, '0');
+      const dateLabel = `${t.getDate()} ${months[t.getMonth()]}, ${hh}.${mm}`;
       const vdc = Number((rectifier.vdcOutput + wave * 0.12).toFixed(2));
       const loadC = Number(Math.max(0, rectifier.loadCurrent + wave * 1.4).toFixed(1));
       return {
         time: `${hh}:${mm}`,
+        dateLabel,
         timestamp: t.getTime(),
         plnVr: basePlnV > 0 ? Number((basePlnV + wave * 1.1).toFixed(1)) : 0,
         plnVs: basePlnV > 0 ? Number(((pln.voltageL2 ?? basePlnV) + wave2 * 1.0).toFixed(1)) : 0,
