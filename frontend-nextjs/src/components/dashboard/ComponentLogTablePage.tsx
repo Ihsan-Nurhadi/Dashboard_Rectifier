@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Table2 } from 'lucide-react';
+import { Table2, Download } from 'lucide-react';
 import { DashboardData, SiteLogPoint } from '@/types';
 import { RectifierAPI } from '@/services/api';
 
@@ -79,6 +79,35 @@ export function ComponentLogTablePage({ data, isNight }: ComponentLogTablePagePr
         ];
     }
   }, [activeTab]);
+
+  const handleExportCsv = () => {
+    if (rows.length === 0) return;
+
+    const escapeCsv = (val: string) => `"${val.replace(/"/g, '""')}"`;
+    const headers = ['WAKTU', ...columns.map((c) => c.label)];
+    const csvLines = [headers.map(escapeCsv).join(',')];
+
+    for (const row of rows) {
+      const waktu = String(row.dateLabel ?? row.time ?? '');
+      const vals = columns.map((col) => {
+        const raw = row[col.key];
+        const num = typeof raw === 'number' ? raw : Number(raw);
+        return Number.isFinite(num) ? num.toFixed(col.decimals ?? 1) : '-';
+      });
+      csvLines.push([waktu, ...vals].map(escapeCsv).join(','));
+    }
+
+    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    const dateStamp = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    link.href = url;
+    link.download = `logs_${data.siteInfo.siteName}_${activeTab}_${dateStamp}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
 
   return (
     <div
@@ -158,6 +187,21 @@ export function ComponentLogTablePage({ data, isNight }: ComponentLogTablePagePr
           <span className="text-xs font-mono text-zinc-400">
             Total Record: <strong className={isNight ? 'text-zinc-200' : 'text-zinc-800'}>{rows.length}</strong>
           </span>
+
+          {/* Export CSV Button */}
+          <button
+            onClick={handleExportCsv}
+            disabled={rows.length === 0}
+            className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-semibold border transition-colors disabled:opacity-40 ${
+              isNight
+                ? 'bg-zinc-200 text-zinc-900 border-white hover:bg-white'
+                : 'bg-zinc-900 text-white border-zinc-900 hover:bg-zinc-800'
+            }`}
+            title={`Export logs ${activeTab.toUpperCase()} ke CSV`}
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Export CSV</span>
+          </button>
         </div>
       </div>
 
