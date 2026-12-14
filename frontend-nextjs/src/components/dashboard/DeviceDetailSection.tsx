@@ -2,6 +2,7 @@
 
 import { ArrowLeft, Cpu, RefreshCw } from 'lucide-react';
 import { ScadaSiteDiagram } from './ScadaSiteDiagram';
+import { ComponentLogsSection } from './ComponentLogsSection';
 import { DashboardData } from '@/types';
 
 interface DeviceDetailSectionProps {
@@ -86,8 +87,9 @@ export function DeviceDetailSection({
         </div>
       </div>
 
-      {/* Main Content: SCADA Diagram */}
+      {/* Main Content: SCADA Diagram + Component Logs Charts */}
       <ScadaSiteDiagram data={data} isNight={isNight} />
+      <ComponentLogsSection data={data} isNight={isNight} />
     </div>
   );
 }

@@ -143,3 +143,28 @@ export interface DashboardData {
   battery: BatteryStatus;
   powerSources: PowerSources;
 }
+
+export interface SiteLogPoint {
+  time: string;
+  timestamp: number;
+  plnVr: number;
+  plnVs: number;
+  plnVt: number;
+  plnIr: number;
+  plnIs: number;
+  plnIt: number;
+  vdcOutput: number;
+  rectifierCurrent: number;
+  gensetVr: number;
+  gensetVs: number;
+  gensetVt: number;
+  gensetIr: number;
+  gensetIs: number;
+  gensetIt: number;
+  bmsAvgVolt: number;
+  bmsAvgCurr: number;
+  bmsAvgSoc: number;
+  bmsAvgTemp: number;
+  loadCurrent: number;
+  loadPower: number;
+}

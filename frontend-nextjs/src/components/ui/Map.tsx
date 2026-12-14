@@ -56,6 +56,7 @@ interface MapProps {
   className?: string;
   isFullscreen?: boolean;
   onToggleFullscreen?: () => void;
+  isNight?: boolean;
 }
 
 const DEFAULT_CENTER: [number, number] = [-6.5, 108.5];
@@ -70,7 +71,8 @@ export default function Map({
   zoom = DEFAULT_ZOOM,
   className = "w-full h-full z-0",
   isFullscreen = false,
-  onToggleFullscreen
+  onToggleFullscreen,
+  isNight = false,
 }: MapProps) {
   // Currently inspected site for the overlay card
   const [inspectedSite, setInspectedSite] = useState<SiteOverview | null>(null);
@@ -96,13 +98,13 @@ export default function Map({
   };
 
   return (
-    <div className="relative w-full h-full overflow-hidden">
+    <div className={`relative w-full h-full overflow-hidden ${isNight ? 'map-dark-tiles' : ''}`}>
       <MapContainer 
         center={mapCenter} 
         zoom={mapZoom} 
         scrollWheelZoom={true} 
         className={className}
-        style={{ minHeight: '100%', height: '100%', width: '100%' }}
+        style={{ minHeight: '100%', height: '100%', width: '100%', background: isNight ? '#161618' : '#e5e7eb' }}
       >
         <ChangeView center={mapCenter} zoom={mapZoom} />
         {/* Official OpenStreetMap free tiles - NO API KEY REQUIRED */}
@@ -134,15 +136,21 @@ export default function Map({
         })}
       </MapContainer>
 
-      {/* 1. Bottom-Left Legend Box - matching user reference image */}
-      <div className="absolute bottom-5 left-5 z-[400] bg-white px-3.5 py-2 rounded-lg shadow-sm border border-slate-200 flex items-center gap-4 text-xs font-medium text-slate-700 pointer-events-auto">
+      {/* 1. Bottom-Left Legend Box */}
+      <div
+        className={`absolute bottom-5 left-5 z-[400] px-3.5 py-2 rounded-lg shadow-sm border flex items-center gap-4 text-xs font-medium pointer-events-auto ${
+          isNight
+            ? 'bg-zinc-900/95 border-zinc-700 text-zinc-200'
+            : 'bg-white border-slate-200 text-slate-700'
+        }`}
+      >
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 inline-block"></span>
-          <span className="font-semibold text-slate-800">Done</span>
+          <span className={`font-semibold ${isNight ? 'text-zinc-100' : 'text-slate-800'}`}>Done</span>
         </div>
         <div className="flex items-center gap-1.5">
           <span className="w-2.5 h-2.5 rounded-full bg-amber-600 inline-block"></span>
-          <span className="font-semibold text-slate-800">On Progress</span>
+          <span className={`font-semibold ${isNight ? 'text-zinc-100' : 'text-slate-800'}`}>On Progress</span>
         </div>
       </div>
 
@@ -151,7 +159,11 @@ export default function Map({
         <button
           onClick={handleResetView}
           title="Reset Tampilan Peta ke Seluruh Jawa/Indonesia"
-          className="bg-white px-3 py-2 rounded-lg shadow-sm border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors text-xs font-semibold flex items-center gap-1.5"
+          className={`px-3 py-2 rounded-lg shadow-sm border transition-colors text-xs font-semibold flex items-center gap-1.5 ${
+            isNight
+              ? 'bg-zinc-900/95 border-zinc-700 text-zinc-200 hover:bg-zinc-800'
+              : 'bg-white border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-50'
+          }`}
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Reset Peta</span>
@@ -161,7 +173,11 @@ export default function Map({
           <button
             onClick={onToggleFullscreen}
             title={isFullscreen ? "Keluar dari Fullscreen" : "Layar Penuh (Fullscreen)"}
-            className="bg-white p-2.5 rounded-lg shadow-sm border border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-50 transition-colors"
+            className={`p-2.5 rounded-lg shadow-sm border transition-colors ${
+              isNight
+                ? 'bg-zinc-900/95 border-zinc-700 text-zinc-200 hover:bg-zinc-800'
+                : 'bg-white border-slate-200 text-slate-700 hover:text-slate-900 hover:bg-slate-50'
+            }`}
           >
             {isFullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
@@ -170,30 +186,42 @@ export default function Map({
 
       {/* 3. Top-Right Floating Summary Overlay Card (Kartu Overlay Ringkasan) */}
       {inspectedSite && (
-        <div className="absolute top-5 right-5 z-[500] w-88 max-w-[calc(100vw-2.5rem)] bg-white rounded-xl shadow-lg border border-slate-200 p-4.5 pointer-events-auto font-sans animate-in fade-in duration-150">
+        <div
+          className={`absolute top-5 right-5 z-[500] w-88 max-w-[calc(100vw-2.5rem)] rounded-xl shadow-lg border p-4.5 pointer-events-auto font-sans animate-in fade-in duration-150 ${
+            isNight
+              ? 'bg-[#18181b]/95 border-zinc-700 text-zinc-100'
+              : 'bg-white border-slate-200 text-slate-900'
+          }`}
+        >
           {/* Card Header */}
-          <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+          <div className={`flex items-start justify-between gap-3 pb-3 border-b ${isNight ? 'border-zinc-800' : 'border-slate-100'}`}>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-slate-900 tracking-tight">
+                <span className={`text-sm font-bold tracking-tight ${isNight ? 'text-zinc-100' : 'text-slate-900'}`}>
                   {inspectedSite.siteName}
                 </span>
                 <span className={`text-[10px] font-bold px-2 py-0.5 rounded uppercase ${
                   inspectedSite.statusRealtime === 'Normal'
-                    ? 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                    ? isNight
+                      ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                      : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                    : isNight
+                    ? 'bg-amber-950 text-amber-300 border border-amber-800'
                     : 'bg-amber-50 text-amber-800 border border-amber-200'
                 }`}>
                   {inspectedSite.statusRealtime === 'Normal' ? 'Done' : 'On Progress'}
                 </span>
               </div>
-              <div className="text-[11px] text-slate-500 font-mono mt-0.5">
+              <div className="text-[11px] text-zinc-500 font-mono mt-0.5">
                 Project ID: {inspectedSite.projectId} | SLA: {inspectedSite.sla}
               </div>
             </div>
 
             <button 
               onClick={() => setInspectedSite(null)}
-              className="p-1 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors"
+              className={`p-1 rounded-lg transition-colors ${
+                isNight ? 'text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800' : 'text-slate-400 hover:text-slate-600 hover:bg-slate-100'
+              }`}
               aria-label="Tutup Ringkasan"
             >
               <X className="w-4 h-4" />
@@ -202,58 +230,62 @@ export default function Map({
 
           {/* Quick Metrics Grid */}
           <div className="grid grid-cols-2 gap-2.5 my-3 text-xs">
-            <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
-              <span className="text-[10px] text-slate-400 uppercase font-semibold block mb-0.5">Tegangan DC</span>
-              <div className="font-mono font-bold text-slate-900 text-sm">
-                {inspectedSite.vdcOutput} <span className="text-[10px] text-slate-400 font-normal">V</span>
+            <div className={`p-2.5 rounded-lg border ${isNight ? 'bg-zinc-900 border-zinc-800' : 'bg-slate-50 border-slate-100'}`}>
+              <span className="text-[10px] text-zinc-400 uppercase font-semibold block mb-0.5">Tegangan DC</span>
+              <div className={`font-mono font-bold text-sm ${isNight ? 'text-zinc-100' : 'text-slate-900'}`}>
+                {inspectedSite.vdcOutput} <span className="text-[10px] text-zinc-400 font-normal">V</span>
               </div>
             </div>
 
-            <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
-              <span className="text-[10px] text-slate-400 uppercase font-semibold block mb-0.5">Beban DC</span>
-              <div className="font-mono font-bold text-slate-900 text-sm">
-                {inspectedSite.loadCurrent} <span className="text-[10px] text-slate-400 font-normal">A</span>
+            <div className={`p-2.5 rounded-lg border ${isNight ? 'bg-zinc-900 border-zinc-800' : 'bg-slate-50 border-slate-100'}`}>
+              <span className="text-[10px] text-zinc-400 uppercase font-semibold block mb-0.5">Beban DC</span>
+              <div className={`font-mono font-bold text-sm ${isNight ? 'text-zinc-100' : 'text-slate-900'}`}>
+                {inspectedSite.loadCurrent} <span className="text-[10px] text-zinc-400 font-normal">A</span>
               </div>
             </div>
 
-            <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
-              <span className="text-[10px] text-slate-400 uppercase font-semibold block mb-0.5">Suhu Ruang</span>
-              <div className="font-mono font-bold text-slate-900 text-sm">
-                {inspectedSite.temperature} <span className="text-[10px] text-slate-400 font-normal">°C</span>
+            <div className={`p-2.5 rounded-lg border ${isNight ? 'bg-zinc-900 border-zinc-800' : 'bg-slate-50 border-slate-100'}`}>
+              <span className="text-[10px] text-zinc-400 uppercase font-semibold block mb-0.5">Suhu Ruang</span>
+              <div className={`font-mono font-bold text-sm ${isNight ? 'text-zinc-100' : 'text-slate-900'}`}>
+                {inspectedSite.temperature} <span className="text-[10px] text-zinc-400 font-normal">°C</span>
               </div>
             </div>
 
-            <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100">
-              <span className="text-[10px] text-slate-400 uppercase font-semibold block mb-0.5">Status Baterai</span>
-              <div className="font-mono font-bold text-slate-900 text-sm truncate">
+            <div className={`p-2.5 rounded-lg border ${isNight ? 'bg-zinc-900 border-zinc-800' : 'bg-slate-50 border-slate-100'}`}>
+              <span className="text-[10px] text-zinc-400 uppercase font-semibold block mb-0.5">Status Baterai</span>
+              <div className={`font-mono font-bold text-sm truncate ${isNight ? 'text-zinc-100' : 'text-slate-900'}`}>
                 {inspectedSite.batteryStatus}
               </div>
             </div>
           </div>
 
           {/* Additional Parameters Info */}
-          <div className="p-2.5 bg-slate-50 rounded-lg border border-slate-100 text-[11px] text-slate-600 space-y-1 mb-3">
+          <div className={`p-2.5 rounded-lg border text-[11px] space-y-1 mb-3 ${
+            isNight ? 'bg-zinc-900 border-zinc-800 text-zinc-300' : 'bg-slate-50 border-slate-100 text-slate-600'
+          }`}>
             <div className="flex justify-between">
-              <span className="text-slate-400">Status Ladder:</span>
-              <span className="font-semibold text-slate-800">{inspectedSite.statusLadder}</span>
+              <span className="text-zinc-400">Status Ladder:</span>
+              <span className={`font-semibold ${isNight ? 'text-zinc-100' : 'text-slate-800'}`}>{inspectedSite.statusLadder}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Kelembaban:</span>
-              <span className="font-semibold text-slate-800">{inspectedSite.humidity}%</span>
+              <span className="text-zinc-400">Kelembaban:</span>
+              <span className={`font-semibold ${isNight ? 'text-zinc-100' : 'text-slate-800'}`}>{inspectedSite.humidity}%</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-slate-400">Waktu Data:</span>
-              <span className="font-mono text-slate-700 text-[10px]">{inspectedSite.lastData}</span>
+              <span className="text-zinc-400">Waktu Data:</span>
+              <span className={`font-mono text-[10px] ${isNight ? 'text-zinc-300' : 'text-slate-700'}`}>{inspectedSite.lastData}</span>
             </div>
           </div>
 
           {/* Coordinates info */}
-          <div className="flex items-center justify-between text-[11px] text-slate-500 py-1.5 px-2 bg-slate-50/70 rounded-md border border-slate-100 mb-3">
+          <div className={`flex items-center justify-between text-[11px] text-zinc-500 py-1.5 px-2 rounded-md border mb-3 ${
+            isNight ? 'bg-zinc-900/70 border-zinc-800' : 'bg-slate-50/70 border-slate-100'
+          }`}>
             <div className="flex items-center gap-1">
-              <MapPin className="w-3 h-3 text-slate-400" />
+              <MapPin className="w-3 h-3 text-zinc-400" />
               <span>Koordinat:</span>
             </div>
-            <span className="font-mono text-slate-800 text-[10px] font-medium">
+            <span className={`font-mono text-[10px] font-medium ${isNight ? 'text-zinc-200' : 'text-slate-800'}`}>
               {inspectedSite.latitude.toFixed(5)}, {inspectedSite.longitude.toFixed(5)}
             </span>
           </div>
@@ -263,7 +295,11 @@ export default function Map({
             onClick={() => {
               if (onOpenSiteDetail) onOpenSiteDetail(inspectedSite.siteName);
             }}
-            className="w-full flex items-center justify-center gap-2 py-2.5 px-3 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-semibold transition-colors shadow-sm"
+            className={`w-full flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs font-semibold transition-colors shadow-sm ${
+              isNight
+                ? 'bg-zinc-200 hover:bg-white text-zinc-900'
+                : 'bg-slate-900 hover:bg-slate-800 text-white'
+            }`}
           >
             <span>Site Detail</span>
             <ExternalLink className="w-3.5 h-3.5" />

@@ -106,24 +106,54 @@ class RectifierDataViewSet(viewsets.ReadOnlyModelViewSet):
     
     @action(detail=False, methods=['get'])
     def chart_data(self, request):
-        """Endpoint untuk data chart (last 50 points)"""
-        limit = request.query_params.get('limit', 50)
+        """Endpoint untuk data chart per site (5 komponen: PLN, Recti, Genset, BMS, Load)"""
+        limit = request.query_params.get('limit', 30)
         try:
             limit = int(limit)
             if limit > 200:
                 limit = 200
         except ValueError:
-            limit = 50
-        
-        data = RectifierData.objects.all()[:limit]
-        
-        # Format data untuk chart
-        chart_data = {
-            'timestamps': [d.timestamp for d in reversed(data)],
-            'vdc_output': [d.vdc_output for d in reversed(data)],
-            'load_current': [d.load_current for d in reversed(data)],
-            'temperature': [d.temperature for d in reversed(data)],
-            'humidity': [d.humidity for d in reversed(data)],
-        }
-        
-        return Response(chart_data)
+            limit = 30
+
+        site_name = request.query_params.get('site_name')
+        qs = RectifierData.objects.all()
+        if site_name:
+            qs = qs.filter(site_name=site_name)
+
+        records = list(reversed(qs[:limit]))
+        points = []
+        for d in records:
+            bms_temps = [t for t in (d.battery_bank_1_temp, d.battery_bank_2_temp, d.battery_bank_3_temp) if t is not None]
+            avg_bms_temp = round(sum(bms_temps) / len(bms_temps), 1) if bms_temps else 28.5
+            avg_bms_v = round((d.battery_bank_1_voltage + d.battery_bank_2_voltage + d.battery_bank_3_voltage) / 3.0, 2)
+            points.append({
+                'time': d.created_at.strftime('%H:%M:%S'),
+                'timestamp': d.timestamp,
+                # PLN
+                'plnVr': d.pln_voltage or 0,
+                'plnVs': d.pln_voltage_l2 or d.pln_voltage or 0,
+                'plnVt': d.pln_voltage_l3 or d.pln_voltage or 0,
+                'plnIr': d.pln_current or 0,
+                'plnIs': d.pln_current_l2 or d.pln_current or 0,
+                'plnIt': d.pln_current_l3 or d.pln_current or 0,
+                # Rectifier
+                'vdcOutput': d.vdc_output or 0,
+                'rectifierCurrent': d.rectifier_current or 0,
+                # Genset
+                'gensetVr': d.genset_voltage or 0,
+                'gensetVs': d.genset_voltage_l2 or d.genset_voltage or 0,
+                'gensetVt': d.genset_voltage_l3 or d.genset_voltage or 0,
+                'gensetIr': d.genset_current or 0,
+                'gensetIs': d.genset_current_l2 or d.genset_current or 0,
+                'gensetIt': d.genset_current_l3 or d.genset_current or 0,
+                # BMS
+                'bmsAvgVolt': avg_bms_v,
+                'bmsAvgCurr': d.battery_current or 0,
+                'bmsAvgSoc': d.soc_avg or 0,
+                'bmsAvgTemp': avg_bms_temp,
+                # Load Tower
+                'loadCurrent': d.load_current or 0,
+                'loadPower': d.load_power or 0,
+            })
+
+        return Response({'points': points})

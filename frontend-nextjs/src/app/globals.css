@@ -142,3 +142,8 @@ body {
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(0, 0, 0, 0.06);
 }
+
+/* Dark mode filter for free OpenStreetMap tiles (no API key required) */
+.map-dark-tiles .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) grayscale(35%);
+}

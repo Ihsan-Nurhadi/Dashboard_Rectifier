@@ -71,7 +71,11 @@ export default function Dashboard() {
   // 1. FULLSCREEN MAP VIEW WITH SIDEBAR
   if (currentView === 'map') {
     return (
-      <div className="h-screen w-screen overflow-hidden flex flex-col bg-slate-100">
+      <div
+        className={`h-screen w-screen overflow-hidden flex flex-col transition-colors duration-300 ${
+          isNightMode ? 'bg-[#111113]' : 'bg-slate-100'
+        }`}
+      >
         {/* Sleek Top Header Navigation */}
         <Header 
           onRefresh={refetch} 
@@ -81,6 +85,8 @@ export default function Dashboard() {
           onToggleSidebar={() => setIsSidebarOpen(!isSidebarOpen)}
           sitesCount={sites.length}
           isBackendOnline={isBackendOnline}
+          isNight={isNightMode}
+          onToggleTheme={() => setIsNightMode((prev) => !prev)}
         />
 
         {/* Main Area: Sidebar + Fullscreen Map */}
@@ -92,6 +98,7 @@ export default function Dashboard() {
             onSelectSite={handleSelectSite}
             isOpen={isSidebarOpen}
             onClose={() => setIsSidebarOpen(false)}
+            isNight={isNightMode}
           />
 
           {/* Fullscreen Map Area */}
@@ -103,6 +110,7 @@ export default function Dashboard() {
               onOpenSiteDetail={handleOpenSiteDetail}
               isFullscreen={isFullscreen}
               onToggleFullscreen={toggleFullscreen}
+              isNight={isNightMode}
             />
           </main>
         </div>
